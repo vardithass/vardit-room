@@ -1,0 +1,10 @@
+node_modules
+dist
+dev-dist
+.netlify
+.env
+.env.*
+!.env.example
+*.local
+coverage
+*.tsbuildinfo
