@@ -67,7 +67,7 @@ details[open] > summary .chev::after, [aria-expanded="true"] .chev::after { tran
 .deep .seg > button[aria-pressed="true"] { background: #fff; color: var(--color-deep); }
 
 /* Netlify's free plan shows its badge on every page. It stays visible, in a strip of its own under the tab bar. */
-#nl-badge-frame { top: auto !important; bottom: calc(env(safe-area-inset-bottom) * .5 + 2px) !important; left: 50% !important; right: auto !important; transform: translateX(-50%) !important; }
+#nl-badge-frame { top: auto !important; bottom: calc(env(safe-area-inset-bottom) * .5 - 14px) !important; /* the frame has 18px of empty space under the badge */ left: 50% !important; right: auto !important; transform: translateX(-50%) !important; }
 body:has(#nl-badge-frame) .tabbar { padding-bottom: calc(env(safe-area-inset-bottom) * .5 + 48px); }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
