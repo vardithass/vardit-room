@@ -3,6 +3,7 @@
   "date": "2026-12-23",
   "title": "הרווחים בשיא והמניות נפלו. איך זה ייתכן?",
   "minutes": 12,
+  "cover": "scissors",
   "short": [
     "חברות ה-AI מרוויחות יותר מאי פעם, ובכל זאת מניות הטכנולוגיה ירדו חדות מאז אוקטובר.",
     "הסיבה: מחיר של מניה תלוי ברווח, וגם בכמה המשקיעים מוכנים לשלם על כל שקל של רווח. הרווח עלה, והנכונות לשלם ירדה.",
@@ -412,6 +413,193 @@
       "name": "Semerenko Group, על השקל",
       "date": "2026-08-14",
       "url": "https://semerenkogroup.com/the-shekel-resurges-israels-economic-engine-roars-to-life-in-2026/"
+    },
+    {
+      "name": "Clarifo, תזרים המזומנים של ענקיות הענן",
+      "date": "2026-11-03",
+      "url": "https://www.clarifo.com/articles/us-cloud-earnings-q3-2026-ai-capex-cash-flow"
+    }
+  ],
+  "visuals": [
+    {
+      "after": "happened",
+      "type": "bars",
+      "title": "ב-22 בדצמבר, השבבים ירדו הרבה יותר מהמדד",
+      "items": [
+        {
+          "label": "S&P 500",
+          "value": -0.42,
+          "show": "-0.42%"
+        },
+        {
+          "label": "Nvidia",
+          "value": -4.6,
+          "show": "-4.6%",
+          "strong": true
+        },
+        {
+          "label": "AMD",
+          "value": -5.8,
+          "show": "-5.8%",
+          "strong": true
+        }
+      ],
+      "sources": [
+        1
+      ]
+    },
+    {
+      "after": "concept",
+      "type": "area",
+      "title": "אותה חברה דמיונית, לפני ואחרי",
+      "widthName": "רווח",
+      "heightName": "מכפיל",
+      "areaName": "מחיר",
+      "states": [
+        {
+          "label": "לפני",
+          "width": 10,
+          "height": 26
+        },
+        {
+          "label": "אחרי",
+          "width": 13,
+          "height": 19.5
+        }
+      ],
+      "note": "המלבן התרחב כי הרווח גדל, אבל התקצר כי המכפיל ירד. השטח שלו הוא המחיר, והוא קטן במעט."
+    },
+    {
+      "after": "chain",
+      "type": "bars",
+      "title": "כמה מקבלים בשנה על כל 100 שקלים",
+      "items": [
+        {
+          "label": "איגרת חוב ממשלתית",
+          "value": 5,
+          "show": "כ-5"
+        },
+        {
+          "label": "הרווח של חברות S&P 500",
+          "value": 5.3,
+          "show": "כ-5.3",
+          "strong": true
+        }
+      ],
+      "note": "ההפרש קטן, אף שבמניות הסיכון גדול בהרבה.",
+      "sources": [
+        7,
+        16
+      ]
+    },
+    {
+      "after": "chain",
+      "type": "flow",
+      "title": "איך הכסף זורם ב-AI",
+      "steps": [
+        {
+          "icon": "people",
+          "title": "עסקים ואנשים",
+          "text": "משלמים על שירותי AI."
+        },
+        {
+          "icon": "cloud",
+          "title": "ענקיות הענן",
+          "text": "גובות את התשלום ומשכירות כוח מחשוב."
+        },
+        {
+          "icon": "server",
+          "title": "מרכזי נתונים",
+          "text": "הענקיות בונות אותם עוד לפני שההכנסות הגיעו."
+        },
+        {
+          "icon": "bank",
+          "title": "מלווים",
+          "text": "נותנים חלק מהכסף לבנייה, ורוצים אותו בחזרה עם ריבית."
+        },
+        {
+          "icon": "chip",
+          "title": "יצרניות השבבים",
+          "text": "מקבלות את התשלום ראשונות. לכן הרווח שלהן כבר בשיא."
+        }
+      ],
+      "note": "אם השלב הראשון לא יגדל מספיק, כל השרשרת תרגיש את זה."
+    },
+    {
+      "after": "forCase",
+      "type": "bars",
+      "title": "צמיחת הכנסות הענן ברבעון השלישי",
+      "items": [
+        {
+          "label": "גוגל",
+          "value": 103,
+          "show": "103%",
+          "strong": true
+        },
+        {
+          "label": "מיקרוסופט",
+          "value": 48,
+          "show": "48%"
+        },
+        {
+          "label": "אמזון",
+          "value": 39,
+          "show": "39%"
+        }
+      ],
+      "sources": [
+        9
+      ]
+    },
+    {
+      "after": "againstCase",
+      "type": "bars",
+      "title": "מה נשאר בקופה ברבעון השלישי, אחרי ההשקעות",
+      "items": [
+        {
+          "label": "מיקרוסופט",
+          "value": 18.6,
+          "show": "+18.6"
+        },
+        {
+          "label": "גוגל",
+          "value": -9.1,
+          "show": "-9.1",
+          "strong": true
+        },
+        {
+          "label": "אמזון",
+          "value": -34.8,
+          "show": "-34.8",
+          "strong": true
+        }
+      ],
+      "note": "במיליארדי דולרים, לרבעון אחד.",
+      "sources": [
+        19
+      ]
+    },
+    {
+      "after": "againstCase",
+      "type": "dots",
+      "title": "מתוך 100 מנהלים",
+      "count": 89,
+      "yes": "עוד לא ראו שינוי בתפוקה לעובד",
+      "no": "ראו שינוי",
+      "sources": [
+        13
+      ]
+    },
+    {
+      "after": "exposures",
+      "type": "dots",
+      "title": "מכל 100 שקלים בקרן S&P 500",
+      "count": 38,
+      "yes": "הולכים לעשר חברות",
+      "no": "מתחלקים בין כל השאר",
+      "sources": [
+        15
+      ]
     }
   ]
 }
