@@ -11,7 +11,7 @@ import { Settings } from './features/settings/Settings';
 import { MyPortfolio } from './features/simple/MyPortfolio';
 import { Learn } from './features/simple/Learn';
 import { Update } from './features/simple/Update';
-import { LESSONS } from './content/lessons';
+import { useLessons } from './content/lessons';
 import { refreshFx } from './services/marketData';
 
 const TABS = [['portfolio', 'התיק שלי'], ['learn', 'AI והשוק'], ['update', 'עדכון']] as const;
@@ -56,8 +56,9 @@ export default function App() {
     const m = new Map(data?.instruments.map((i) => [i.id, i.name]) ?? []);
     return (id: string) => m.get(id) ?? (id.startsWith('cash:') ? 'מזומן' : id);
   }, [data]);
+  const lessons = useLessons();
   const isTab = TABS.some(([k]) => k === screen);
-  const newLesson = !!LESSONS[0] && !settings.lessonsRead.includes(LESSONS[0].id);
+  const newLesson = !!lessons[0] && !settings.lessonsRead.includes(lessons[0].id);
 
   return (
     <div className="mx-auto flex h-full max-w-2xl flex-col">
@@ -72,7 +73,7 @@ export default function App() {
           <>
             {screen === 'portfolio' && !settings.introDone && <Intro />}
             {screen === 'portfolio' && <MyPortfolio data={data} valuation={analysis.valuation} goUpdate={() => go('update')} />}
-            {screen === 'learn' && <Learn data={data} valuation={analysis.valuation} read={settings.lessonsRead} />}
+            {screen === 'learn' && <Learn lessons={lessons} data={data} valuation={analysis.valuation} read={settings.lessonsRead} />}
             {screen === 'update' && <Update data={data} settings={settings} openMenu={() => go('settings')} />}
             {screen === 'menu' && (
               <ul className="divide-y divide-line">{MENU.map(([k, l, d]) => (
