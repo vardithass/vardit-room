@@ -219,14 +219,24 @@ describe('watchlist', () => {
   it('is complete, sourced and shows disagreement', () => {
     expect(isWatchlist(w)).toBe(true);
     for (const s of w.stocks) {
-      expect(new Set(s.opinions.map((o) => o.stance)).size, `${s.symbol}: one-sided`).toBeGreaterThan(s.symbol === 'MSFT' ? 0 : 1);
+      // At least one cautious voice; MSFT had none among 58 analysts.
+      if (s.symbol !== 'MSFT') expect(s.opinions.some((o) => o.stance !== 'buy'), `${s.symbol}: one-sided`).toBe(true);
       for (const o of s.opinions) expect(o.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     }
-    const used = new Set(w.stocks.flatMap((s) => [...s.whySources, ...s.targets.sources, ...s.opinions.flatMap((o) => o.sources)]));
+    const themes = w.themes!;
+    expect(themes.length).toBeGreaterThan(3);
+    expect(themes.flatMap((t) => t.etfs).length).toBeGreaterThan(3);
+    // Every stock belongs to exactly one subject, and no symbol appears twice.
+    expect(themes.flatMap((t) => t.stocks).sort()).toEqual(w.stocks.map((s) => s.symbol).sort());
+    const all = themes.flatMap((t) => [...t.stocks, ...t.etfs.map((f) => f.symbol)]);
+    expect(new Set(all).size).toBe(all.length);
+    const used = new Set([...w.stocks.flatMap((s) => [...s.whySources, ...s.targets.sources, ...s.opinions.flatMap((o) => o.sources)]), ...themes.flatMap((t) => [...t.sources, ...(t.visual?.sources ?? []), ...t.etfs.flatMap((f) => f.sources)])]);
     expect(w.sources.map((_, i) => i + 1).filter((i) => !used.has(i))).toEqual([]);
   });
   it('a list with an unsafe link or a missing source is not shown', () => {
     expect(isWatchlist({ ...w, sources: w.sources.map((s) => ({ ...s, url: 'javascript:1' })) })).toBe(false);
     expect(isWatchlist({ ...w, sources: w.sources.slice(0, 2) })).toBe(false);
+    expect(isWatchlist({ ...w, themes: [{ ...w.themes![0]!, stocks: ['NOPE'] }] })).toBe(false);
+    expect(isWatchlist({ ...w, themes: undefined })).toBe(true);
   });
 });

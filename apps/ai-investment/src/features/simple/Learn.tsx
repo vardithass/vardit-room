@@ -20,7 +20,7 @@ export function Learn({ lessons, watchlist, data, valuation, read }: { lessons: 
     <div className="space-y-6 pt-3">
       <div className="seg bg-surface">
         <button aria-pressed={view === 'lesson'} onClick={() => setView('lesson')}>שיעור השוק</button>
-        <button aria-pressed={view === 'watch'} onClick={() => setView('watch')}>מניות במעקב</button>
+        <button aria-pressed={view === 'watch'} onClick={() => setView('watch')}>מניות וקרנות</button>
       </div>
       {view === 'lesson' ? <Lessons lessons={lessons} data={data} valuation={valuation} read={read} /> : <Watch w={watchlist} data={data} valuation={valuation} />}
     </div>
