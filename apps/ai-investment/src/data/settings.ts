@@ -14,11 +14,15 @@ export interface AppSettings {
   lastVisitAt: string | null;
   /** Explicit opt-in for sending portfolio data to an AI provider (phase 3). Off by default. */
   aiPortfolioSharing: boolean;
+  textSize: 'normal' | 'large' | 'xlarge';
+  introDone: boolean;
+  lessonsRead: string[];
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
   dataset: 'real', privateMode: false, displayCurrency: 'ILS', thresholds: DEFAULT_THRESHOLDS,
   lastBackupAt: null, backupReminderDays: 14, lastVisitAt: null, aiPortfolioSharing: false,
+  textSize: 'normal', introDone: false, lessonsRead: [],
 };
 
 export async function loadSettings(): Promise<AppSettings> {

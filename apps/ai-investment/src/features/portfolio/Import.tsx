@@ -30,7 +30,7 @@ export function Import({ data, dataset }: { data: PortfolioData; dataset: Datase
       <Card title="ייבוא קובץ CSV">
         {!data.accounts.length ? <Empty>צריך ליצור חשבון לפני ייבוא</Empty> : (
           <div className="space-y-3">
-            <p className="text-xs text-muted">הקובץ מעובד רק במכשיר ולא נשלח לשום מקום. פרופיל ייעודי ללאומי טרייד ייבנה כשיתקבל קובץ לדוגמה; עד אז מתאימים את העמודות ידנית.</p>
+            <p className="text-sm text-muted">הקובץ מעובד רק במכשיר ולא נשלח לשום מקום. פרופיל ייעודי ללאומי טרייד ייבנה כשיתקבל קובץ לדוגמה; עד אז מתאימים את העמודות ידנית.</p>
             <Field label="חשבון יעד"><select value={acc} onChange={(e) => setAccountId(e.target.value)}>{data.accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select></Field>
             <input type="file" accept=".csv,text/csv" onChange={(e) => e.target.files?.[0] && onFile(e.target.files[0])} />
             {file && (
@@ -52,9 +52,9 @@ export function Import({ data, dataset }: { data: PortfolioData; dataset: Datase
             {result && plan && (
               <div className="space-y-2 rounded-lg bg-surface2 p-3 text-sm">
                 <p>{plan.toAdd.length} עסקאות ייקלטו · {plan.duplicates.length} כפולות ידולגו · {result.errors.length} שורות עם שגיאה</p>
-                {plan.newSymbols.length > 0 && <p className="text-xs text-muted">ניירות חדשים: <span className="num">{plan.newSymbols.join(', ')}</span></p>}
+                {plan.newSymbols.length > 0 && <p className="text-sm text-muted">ניירות חדשים: <span className="num">{plan.newSymbols.join(', ')}</span></p>}
                 {result.errors.length > 0 && (
-                  <ul className="max-h-40 overflow-auto text-xs text-down">{result.errors.map((e) => <li key={e.row}>שורה {e.row}: {e.messages.join('; ')}</li>)}</ul>
+                  <ul className="max-h-40 overflow-auto text-sm text-down">{result.errors.map((e) => <li key={e.row}>שורה {e.row}: {e.messages.join('; ')}</li>)}</ul>
                 )}
                 <button className="btn btn-primary" disabled={!plan.toAdd.length} onClick={async () => {
                   await commitImport(plan, opts);
@@ -71,7 +71,7 @@ export function Import({ data, dataset }: { data: PortfolioData; dataset: Datase
           <ul className="divide-y divide-line text-sm">
             {[...data.batches].sort((a, b) => (a.importedAt < b.importedAt ? 1 : -1)).map((b) => (
               <li key={b.id} className="flex items-center justify-between py-2">
-                <span>{b.fileName} · {b.rowCount} עסקאות · <span className="num text-xs text-muted">{b.importedAt.slice(0, 16).replace('T', ' ')}</span></span>
+                <span>{b.fileName} · {b.rowCount} עסקאות · <span className="num text-sm text-muted">{b.importedAt.slice(0, 16).replace('T', ' ')}</span></span>
                 <button className="btn text-down" onClick={async () => confirm('לבטל את כל הייבוא הזה?') && setMsg(`בוטלו ${await undoImport(b.id)} עסקאות`)}>ביטול ייבוא</button>
               </li>
             ))}

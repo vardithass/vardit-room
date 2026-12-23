@@ -73,6 +73,8 @@ export async function refreshFx(currencies: string[], from?: string): Promise<nu
     for (const it of items) {
       if (it.quote !== 'ILS' || !(it.rate > 0)) continue;
       const pair = `${it.base}/ILS`;
+      // An official rate replaces the broker rate that came with a portfolio file.
+      await db.fxRates.where('[pair+date]').equals([pair, it.date]).filter((x) => x.source === 'snapshot').delete();
       if ((await db.fxRates.where('[pair+date]').equals([pair, it.date]).count()) > 0) continue;
       await db.fxRates.add({ pair, date: it.date, rate: String(it.rate), source: 'boi', retrievedAt: new Date().toISOString() });
       n++;

@@ -14,9 +14,9 @@ function ReturnCell({ label, p }: { label: string; p: PeriodReturn | undefined }
   if (!p) return null;
   return (
     <div className="rounded-lg bg-surface2 p-2">
-      <div className="text-[11px] text-muted">{label}</div>
-      {p.twr.status === 'ok' ? <div className="text-base"><Pct v={p.twr.twr} /></div> : <div className="text-xs text-warn" title={p.twr.reason}>לא חושב</div>}
-      <div className="text-[11px] text-muted">
+      <div className="text-sm text-muted">{label}</div>
+      {p.twr.status === 'ok' ? <div className="text-base"><Pct v={p.twr.twr} /></div> : <div className="text-sm text-warn" title={p.twr.reason}>לא חושב</div>}
+      <div className="text-sm text-muted">
         MWR:{' '}
         {p.mwr.status === 'ok' ? <Pct v={p.mwr.rate} /> : p.mwr.status === 'multiple' ? <span className="text-warn" title={p.mwr.rates.map((r) => `${(r * 100).toFixed(2)}%`).join(' / ')}>לא חד-משמעי</span> : <span title={p.mwr.reason}>—</span>}
       </div>
@@ -62,7 +62,7 @@ export function Overview({ data, analysis, settings, nameOf }: { data: Portfolio
     <div className="space-y-3">
       <Card title="מצב התיק">
         <div className="text-3xl font-semibold"><Money v={v.totalILS ?? v.valuedILS} /></div>
-        {v.totalILS === null && <p className="mt-1 text-xs text-warn">שווי חלקי – לחלק מהאחזקות חסר מחיר או שער. החלק החסר לא הושלם בהערכה.</p>}
+        {v.totalILS === null && <p className="mt-1 text-sm text-warn">שווי חלקי – לחלק מהאחזקות חסר מחיר או שער. החלק החסר לא הושלם בהערכה.</p>}
         <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
           <div><span className="text-muted">עלות: </span><Money v={totals.cost} /></div>
           <div><span className="text-muted">לא ממומש: </span><Money v={totals.unrealized} signed /></div>
@@ -70,7 +70,7 @@ export function Overview({ data, analysis, settings, nameOf }: { data: Portfolio
           <div><span className="text-muted">דיבידנדים נטו: </span><Money v={totals.dividends} /></div>
         </div>
         {periods && (
-          <div className="mt-3 grid grid-cols-4 gap-2">
+          <div className="mt-3 grid grid-cols-2 gap-2">
             <ReturnCell label="יומי" p={periods.day} />
             <ReturnCell label="30 יום" p={periods.month} />
             <ReturnCell label="מתחילת השנה" p={periods.ytd} />
@@ -79,9 +79,9 @@ export function Overview({ data, analysis, settings, nameOf }: { data: Portfolio
         )}
         {periods && (() => {
           const reasons = [...new Set(Object.values(periods).flatMap((p) => [p.twr, p.mwr]).filter((r) => r.status === 'none').map((r) => (r as { reason: string }).reason))];
-          return reasons.length ? <p className="mt-2 text-xs text-warn">לא חושב: {reasons[0]}{reasons.length > 1 ? ` (ועוד ${reasons.length - 1})` : ''}</p> : null;
+          return reasons.length ? <p className="mt-2 text-sm text-warn">לא חושב: {reasons[0]}{reasons.length > 1 ? ` (ועוד ${reasons.length - 1})` : ''}</p> : null;
         })()}
-        <p className="mt-2 text-[11px] text-muted">TWR: תשואת בחירת הניירות, בלי השפעת הפקדות. MWR: התשואה בפועל על הכסף שלך. תקופות של מעל שנה מוצגות כשנתיות ב-MWR.</p>
+        <p className="mt-2 text-sm text-muted">TWR: תשואת בחירת הניירות, בלי השפעת הפקדות. MWR: התשואה בפועל על הכסף שלך. תקופות של מעל שנה מוצגות כשנתיות ב-MWR.</p>
       </Card>
 
       <Card title="דורש תשומת לב">
@@ -94,11 +94,11 @@ export function Overview({ data, analysis, settings, nameOf }: { data: Portfolio
         </Card>
       )}
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid gap-3 sm:grid-cols-2">
         <Card title="חשיפה למטבעות"><Shares rows={byCurrency} /></Card>
         <Card title="סוגי נכסים"><Shares rows={byClass} /></Card>
       </div>
-      <p className="text-[11px] text-muted">החשיפה מחושבת לפי מטבע המסחר של כל נייר. פירוק קרנות להחזקות יגיע בשלב 2.</p>
+      <p className="text-sm text-muted">החשיפה מחושבת לפי מטבע המסחר של כל נייר. פירוק קרנות להחזקות יגיע בשלב 2.</p>
     </div>
   );
 }

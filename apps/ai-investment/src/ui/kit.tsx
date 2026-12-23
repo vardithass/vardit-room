@@ -23,7 +23,7 @@ const QUALITY: Record<Quality, [string, string]> = {
 export function QualityBadge({ q, date, source }: { q: Quality; date?: string | null; source?: string | null }) {
   const [label, cls] = QUALITY[q];
   return (
-    <span className={`text-[11px] ${cls}`} title={source ?? undefined}>
+    <span className={`text-sm ${cls}`} title={source ?? undefined}>
       {label}{date ? <> · <span className="num">{date}</span></> : null}
     </span>
   );
@@ -31,7 +31,7 @@ export function QualityBadge({ q, date, source }: { q: Quality; date?: string | 
 
 const CLASS: Record<InfoClass, string> = { fact: 'עובדה', market: 'נתון שוק', assessment: 'הערכה' };
 export function InfoTag({ c }: { c: InfoClass }) {
-  return <span className={`rounded px-1.5 py-0.5 text-[10px] ${c === 'assessment' ? 'bg-accent/15 text-accent' : 'bg-surface2 text-muted'}`}>{CLASS[c]}</span>;
+  return <span className={`rounded px-1.5 py-0.5 text-sm ${c === 'assessment' ? 'bg-accent/15 text-accent' : 'bg-surface2 text-muted'}`}>{CLASS[c]}</span>;
 }
 
 export function Money({ v, cur = 'ILS', digits = 0, signed }: { v: Decimal | null | undefined; cur?: string; digits?: number; signed?: boolean }) {

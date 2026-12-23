@@ -38,7 +38,7 @@ function Privacy({ settings }: { settings: AppSettings }) {
         <input type="checkbox" className="mt-1 w-auto" checked={false} disabled />
         <span>שליחת נתוני תיק למנוע AI – כבוי. האפשרות תופיע בשלב 3, ותדרוש אישור מפורש.</span>
       </label>
-      <p className="mt-2 text-xs text-muted">ניירות שסומנו "פרטי" במסך האחזקות לא נשלחים לשרת גם כשהמצב הפרטי כבוי.</p>
+      <p className="mt-2 text-sm text-muted">ניירות שסומנו "פרטי" במסך האחזקות לא נשלחים לשרת גם כשהמצב הפרטי כבוי.</p>
     </Card>
   );
 }
@@ -78,7 +78,7 @@ function Server({ dataset, currencies }: { dataset: Dataset; currencies: string[
           return 'נטען';
         })}>שימוש בקרדיטים</button>}
       </div>
-      {usage && <p className="mt-2 text-xs text-muted">{usage} (הערכה – יש להשוות פעם בשבוע ללוח הבקרה של Netlify)</p>}
+      {usage && <p className="mt-2 text-sm text-muted">{usage} (הערכה – יש להשוות פעם בשבוע ללוח הבקרה של Netlify)</p>}
       <details className="mt-3 text-sm">
         <summary className="cursor-pointer text-muted">רישום מכשיר חדש (חד-פעמי)</summary>
         <div className="mt-2 flex gap-2">
@@ -143,7 +143,7 @@ function Backup({ settings }: { settings: AppSettings }) {
 function DemoData({ dataset }: { dataset: Dataset }) {
   return (
     <Card title="תיק הדגמה">
-      <p className="text-xs text-muted">נתוני הדגמה בדויים, נשמרים בנפרד ולעולם לא מוצגים יחד עם התיק האמיתי.</p>
+      <p className="text-sm text-muted">נתוני הדגמה בדויים, נשמרים בנפרד ולעולם לא מוצגים יחד עם התיק האמיתי.</p>
       <div className="mt-2 flex flex-wrap gap-2">
         {dataset === 'real'
           ? <button className="btn" onClick={async () => { await loadDemo(); await saveSetting('dataset', 'demo'); }}>טעינה ומעבר לתיק הדגמה</button>
