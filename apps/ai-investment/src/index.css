@@ -1,33 +1,39 @@
 @import "tailwindcss";
 
 @theme {
-  --color-bg: #f3f5f4;
+  --color-bg: #eef1fa;
   --color-surface: #ffffff;
-  --color-surface2: #e9eeec;
-  --color-line: #cdd6d3;
-  --color-ink: #16211f;
-  --color-muted: #4c5b58;
-  --color-up: #1a6b43;
-  --color-down: #a52f2b;
-  --color-warn: #855200;
-  --color-accent: #0d5c63;
+  --color-surface2: #e2e7f6;
+  --color-line: #cbd3ea;
+  --color-ink: #11163a;
+  --color-muted: #4c5579;
+  --color-up: #0b6749;
+  --color-down: #b0261e;
+  --color-warn: #7a4900;
+  --color-accent: #3b3fd8;
   --color-onaccent: #ffffff;
-  --font-sans: "Rubik", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --color-soft: #a9b3dc;
+  /* The deep panel is the same in both modes. */
+  --color-deep: #12173a;
+  --color-deepline: #2c346a;
+  --color-deepmuted: #b3bbe4;
+  --font-sans: "IBM Plex Sans Hebrew", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-bg: #101716;
-    --color-surface: #18211f;
-    --color-surface2: #23302d;
-    --color-line: #3a4a46;
-    --color-ink: #eef3f1;
-    --color-muted: #b0beba;
-    --color-up: #74cf9f;
-    --color-down: #f29a93;
-    --color-warn: #ecc06d;
-    --color-accent: #7ccbd2;
-    --color-onaccent: #0c1716;
+    --color-bg: #0b0f24;
+    --color-surface: #151a3a;
+    --color-surface2: #20274f;
+    --color-line: #353e70;
+    --color-ink: #eef0ff;
+    --color-muted: #b0b8de;
+    --color-up: #66d6a6;
+    --color-down: #ff9d94;
+    --color-warn: #f0c171;
+    --color-accent: #9aa4ff;
+    --color-onaccent: #0b0f24;
+    --color-soft: #56609a;
   }
 }
 
@@ -38,14 +44,30 @@ html[data-text="xlarge"] { font-size: 24px; }
 html, body, #root { height: 100%; }
 body { background: var(--color-bg); color: var(--color-ink); font-family: var(--font-sans); line-height: 1.55; -webkit-tap-highlight-color: transparent; }
 .num { font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
-input, select, textarea { background: var(--color-surface2); border: 1px solid var(--color-line); border-radius: 10px; padding: 10px 12px; color: var(--color-ink); width: 100%; }
+.big { font-variant-numeric: proportional-nums; }
+input:not([type="checkbox"]), select, textarea { background: var(--color-surface); border: 1px solid var(--color-muted); border-radius: 8px; padding: 10px 12px; color: var(--color-ink); width: 100%; }
+input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color: var(--color-accent); }
 button, summary { cursor: pointer; }
 :focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
-.btn { background: var(--color-surface2); border: 1px solid var(--color-line); border-radius: 10px; padding: 8px 14px; min-height: 44px; font-size: 1rem; }
+.btn { background: var(--color-surface); border: 1px solid var(--color-soft); border-radius: 8px; padding: 8px 14px; min-height: 44px; font-size: 1rem; }
 .btn-primary { background: var(--color-accent); color: var(--color-onaccent); border-color: transparent; font-weight: 600; }
 .btn:disabled { opacity: .55; }
 summary { list-style: none; }
 summary::-webkit-details-marker { display: none; }
 .chev::after { content: ""; display: inline-block; width: .5em; height: .5em; border-right: 2px solid; border-bottom: 2px solid; transform: rotate(45deg); transition: transform .15s; }
 details[open] > summary .chev::after, [aria-expanded="true"] .chev::after { transform: rotate(225deg) translate(-2px, -2px); }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* Deep panel with a faint measuring grid: the app's one strong surface. */
+.deep { background-color: var(--color-deep); color: #fff; background-image: linear-gradient(#ffffff0b 1px, transparent 1px), linear-gradient(90deg, #ffffff0b 1px, transparent 1px); background-size: 28px 28px; background-position: center top; }
+.deep :focus-visible { outline-color: #fff; }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 1px solid var(--color-soft); border-radius: 8px; overflow: hidden; }
+.seg > button { min-height: 44px; padding: 4px 10px; }
+.seg > button[aria-pressed="true"] { background: var(--color-accent); color: var(--color-onaccent); font-weight: 600; }
+.deep .seg { border-color: var(--color-deepline); }
+.deep .seg > button[aria-pressed="true"] { background: #fff; color: var(--color-deep); }
+
+/* Netlify's free plan shows its badge on every page. It stays visible, in a strip of its own under the tab bar. */
+#nl-badge-frame { top: auto !important; bottom: calc(env(safe-area-inset-bottom) * .5 + 2px) !important; left: 50% !important; right: auto !important; transform: translateX(-50%) !important; }
+body:has(#nl-badge-frame) .tabbar { padding-bottom: calc(env(safe-area-inset-bottom) * .5 + 48px); }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

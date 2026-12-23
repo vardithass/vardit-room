@@ -8,7 +8,7 @@ export type ISODate = string; // 'YYYY-MM-DD'
 export type InfoClass = 'fact' | 'market' | 'assessment';
 
 /** Data-quality status shown next to every external number. */
-export type Quality = 'live' | 'cached' | 'stale' | 'manual' | 'missing' | 'outlier';
+export type Quality = 'live' | 'cached' | 'stale' | 'manual' | 'missing' | 'outlier' | 'estimated';
 
 export type AssetClass = 'stock' | 'etf' | 'bond' | 'fund' | 'cash' | 'other';
 
@@ -36,6 +36,8 @@ export interface Instrument {
   providerSymbols?: Record<string, string>;
   /** Privacy: never send this symbol to the server; prices are entered manually. */
   privateManual: boolean;
+  /** US-listed fund on the same (or a close) index, used to estimate a price that has no free source. */
+  proxy?: { symbol: string; date: ISODate; fx: boolean };
   /** Plain-language grouping, explanation and exposure tags. Loaded from the user's private portfolio file, never from the repo. */
   group?: GroupId;
   about?: string;

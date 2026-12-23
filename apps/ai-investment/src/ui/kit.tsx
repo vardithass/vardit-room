@@ -18,7 +18,7 @@ export function Card({ title, children, action }: { title?: string; children: Re
 
 const QUALITY: Record<Quality, [string, string]> = {
   live: ['עדכני', 'text-up'], cached: ['מהמטמון', 'text-muted'], stale: ['ישן', 'text-warn'],
-  manual: ['ידני', 'text-accent'], missing: ['חסר', 'text-down'], outlier: ['חריג – ממתין לאישור', 'text-down'],
+  manual: ['ידני', 'text-accent'], missing: ['חסר', 'text-down'], estimated: ['אומדן', 'text-warn'], outlier: ['חריג – ממתין לאישור', 'text-down'],
 };
 export function QualityBadge({ q, date, source }: { q: Quality; date?: string | null; source?: string | null }) {
   const [label, cls] = QUALITY[q];

@@ -15,12 +15,13 @@ export default defineConfig({
         lang: 'he',
         dir: 'rtl',
         display: 'standalone',
-        background_color: '#f3f5f4',
-        theme_color: '#f3f5f4',
+        background_color: '#12173a',
+        theme_color: '#12173a',
         icons: [{ src: '/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }],
       },
       workbox: {
         navigateFallback: '/index.html',
+        globPatterns: ['**/*.{js,css,html,svg,woff2}'],
         // API responses are never cached by the service worker; the app caches data in IndexedDB.
         navigateFallbackDenylist: [/^\/api\//],
       },

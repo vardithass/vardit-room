@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
 import { getDB } from '../data/db';
+import type { Cover, Visual } from './visuals';
+import bundledWatch from './watchlist.json';
+import { isWatchlist, type Watchlist } from './watchlist';
 
 /**
  * Market lessons. This repo is public: lessons hold general market content only.
@@ -9,6 +12,8 @@ export type ClaimKind = 'fact' | 'report' | 'assessment';
 export interface Claim { title: string; text: string; kind: ClaimKind; sources: number[] }
 export interface Lesson {
   id: string; date: string; title: string; minutes: number;
+  cover?: Cover;
+  visuals?: Visual[];
   short: string[];
   happened: Claim[];
   concept: { title: string; sources?: number[]; paragraphs: string[]; example: { title: string; rows: [string, string, string][]; head: [string, string, string]; conclusion: string } };
@@ -64,6 +69,24 @@ export async function fetchLessons(have: Lesson[], f: typeof fetch = fetch): Pro
     } catch { return null; }
   }));
   return got.filter((l): l is Lesson => l !== null);
+}
+
+const WATCH_CACHE = 'watchlistCache';
+/** The newest valid list wins: the bundled one, the stored one, or the published one. */
+export function useWatchlist(): Watchlist {
+  const [w, setW] = useState(bundledWatch as unknown as Watchlist);
+  useEffect(() => {
+    let live = true;
+    const take = (x: unknown) => { if (live && isWatchlist(x)) setW((old) => (x.date >= old.date ? x : old)); };
+    void (async () => {
+      take((await getDB().settings.get(WATCH_CACHE))?.value);
+      const r = await fetch(`${FEED}/watchlist.json`, { cache: 'no-cache' }).catch(() => null);
+      const x = r?.ok ? ((await r.json().catch(() => null)) as unknown) : null;
+      if (isWatchlist(x)) { await getDB().settings.put({ key: WATCH_CACHE, value: x }); take(x); }
+    })();
+    return () => { live = false; };
+  }, []);
+  return w;
 }
 
 export function useLessons(): Lesson[] {

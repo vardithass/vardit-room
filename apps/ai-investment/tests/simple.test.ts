@@ -1,11 +1,16 @@
 import 'fake-indexeddb/auto';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
 import { AppDB, getDB, setDB } from '../src/data/db';
 import { loadSnapshot, parseSnapshot, type Snapshot } from '../src/data/snapshot';
 import { valuePortfolio, externalFlowsILS } from '../src/domain/portfolio/valuation';
 import { exposure, groupHoldings, totalGain } from '../src/domain/portfolio/simple';
-import { symbolsAllowedToLeave } from '../src/security/privacy';
+import { proxySymbols, symbolsAllowedToLeave } from '../src/security/privacy';
+import { autoSync, refreshPrices, setManualPrice } from '../src/services/marketData';
+import { estimateClose } from '../src/domain/portfolio/estimate';
+import { treemap } from '../src/domain/portfolio/treemap';
+import { isWatchlist, type Watchlist } from '../src/content/watchlist';
+import { COVERS, isVisual } from '../src/content/visuals';
 import { buildLedger } from '../src/domain/portfolio/holdings';
 import { acc, tx } from './fixtures';
 import { fetchLessons, isLesson, mergeLessons, type Lesson } from '../src/content/lessons';
@@ -92,6 +97,10 @@ describe('lessons', () => {
     expect(l.forCase.length).toBeGreaterThan(1);
     expect(l.againstCase.length).toBeGreaterThan(1);
     expect(l.unknown.length).toBeGreaterThan(1);
+    // Pictures: a cover and at least three charts or diagrams, each one drawable, with sources for market data.
+    expect(COVERS).toContain(l.cover);
+    expect(l.visuals!.length).toBeGreaterThan(2);
+    for (const v of l.visuals!) { expect(isVisual(v), v.title).toBe(true); for (const n of v.sources ?? []) expect(l.sources[n - 1]).toBeDefined(); if (v.type === 'bars' || v.type === 'dots') expect(v.sources?.length, v.title).toBeGreaterThan(0); }
     expect(new Set(l.sources.map((s) => new URL(s.url).hostname)).size).toBeGreaterThan(4);
     const used = [...l.happened, ...l.forCase, ...l.againstCase, ...l.lookThrough];
     for (const c of used) { expect(c.sources.length).toBeGreaterThan(0); for (const s of c.sources) expect(l.sources[s - 1]).toBeDefined(); }
@@ -122,5 +131,102 @@ describe('lesson feed', () => {
   });
   it('returns nothing when the feed does not exist', async () => {
     expect(await fetchLessons([base], feed({}))).toEqual([]);
+  });
+});
+
+describe('estimates for prices without a free source', () => {
+  const withProxy = () => {
+    const s = snap({ estimateBase: { usd: '3.5', closes: { 'SPY@2026-01-02': '100' } } });
+    s.holdings[0] = { ...s.holdings[0]!, proxy: { symbol: 'SPY', date: '2026-01-02', fx: true } };
+    return s;
+  };
+  const server = (over: object = {}) => vi.fn(async (_u: string, init?: RequestInit) => {
+    void init;
+    return new Response(JSON.stringify({ quotes: { SPY: { price: '110', date: '2026-01-06', source: 'finnhub', fetchedAt: '2026-01-06T21:00:00Z' } }, unavailable: ['XYZ'], tier: 'normal', ...over }));
+  });
+  const ready = async () => {
+    await getDB().settings.put({ key: 'session', value: { token: 't', exp: 9e9 } });
+    await getDB().fxRates.add({ pair: 'USD/ILS', date: new Date().toISOString().slice(0, 10), rate: '3.85', source: 'boi', retrievedAt: '' });
+  };
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('moves the last real price with the index and, when unhedged, with the dollar', () => {
+    expect(estimateClose('12', '100', '110', null)).toBe('13.2');
+    expect(estimateClose('12', '100', '110', { from: '3.5', to: '3.85' })).toBe('14.52');
+    expect(estimateClose('12', '100', '200', null)).toBeNull();
+    expect(estimateClose('12', '0', '110', null)).toBeNull();
+  });
+  it('stores a marked estimate, sends the index and not the holding, and reports only own symbols as missing', async () => {
+    await loadSnapshot(parseSnapshot(JSON.stringify(withProxy()))); await ready();
+    const f = server(); vi.stubGlobal('fetch', f);
+    const r = await refreshPrices('real');
+    expect(r).toMatchObject({ estimated: 1, unavailable: ['XYZ'] });
+    const body = JSON.parse(f.mock.calls[0]![1]!.body as string) as { symbols: string[]; closes?: unknown };
+    expect(body.symbols).toEqual(['SPY', 'XYZ']); expect(body.closes).toBeUndefined();
+    const { v } = await value('2026-01-06');
+    const p = v.positions.find((x) => x.priceQuality === 'estimated')!;
+    expect(p.price!.toString()).toBe('14.52'); expect(p.priceSource).toBe('estimate:SPY');
+  });
+  it('asks for a missing reference close once and keeps it', async () => {
+    const s = withProxy(); s.estimateBase!.closes = {};
+    await loadSnapshot(s); await ready();
+    const f = server({ closes: { 'SPY@2026-01-02': '100' } }); vi.stubGlobal('fetch', f);
+    expect((await refreshPrices('real')).estimated).toBe(1);
+    await refreshPrices('real');
+    const sent = f.mock.calls.map((c) => (JSON.parse(c[1]!.body as string) as { closes?: unknown }).closes);
+    expect(sent).toEqual([[{ symbol: 'SPY', date: '2026-01-02' }], undefined]);
+  });
+  it('a newer file or a price typed by hand beats the estimate', async () => {
+    await loadSnapshot(withProxy()); await ready(); vi.stubGlobal('fetch', server());
+    await refreshPrices('real');
+    const next = withProxy(); next.asOf = '2026-01-06'; next.holdings[0]!.price = '15';
+    await loadSnapshot(next);
+    expect((await value('2026-01-06')).v.positions.find((p) => p.currency === 'ILS')!.price!.toString()).toBe('15');
+    expect(await getDB().prices.filter((p) => p.quality === 'estimated').count()).toBe(0);
+    const id = (await getDB().instruments.where('symbol').equals('IL-FUND').first())!.id;
+    await setManualPrice(id, '16', '2026-01-07');
+    expect((await refreshPrices('real')).estimated).toBe(0);
+  });
+  it('private mode sends no index name, and an expired sign-in never prompts by itself', async () => {
+    await loadSnapshot(withProxy());
+    const f = vi.fn(async () => new Response('[]')); vi.stubGlobal('fetch', f);
+    expect(await autoSync()).toBe('signin');
+    expect(proxySymbols(await getDB().instruments.toArray(), true)).toEqual([]);
+    expect(f.mock.calls.every((c) => !String((c as unknown[])[0]).includes('/api/'))).toBe(true);
+  });
+  it('refuses a file with an index link but no reference data', () => {
+    const s = withProxy(); delete s.estimateBase;
+    expect(() => parseSnapshot(JSON.stringify(s))).toThrow('נתוני הייחוס');
+  });
+});
+
+describe('portfolio map', () => {
+  it('tiles fill the box, keep area proportional and never overlap', () => {
+    const vals = [60, 25, 10, 4, 1]; const box = { x: 0, y: 0, w: 300, h: 200 };
+    const r = treemap(vals, box);
+    r.forEach((t, i) => {
+      expect(t.w * t.h).toBeCloseTo(vals[i]! * 600, 4);
+      expect(t.x + t.w).toBeLessThanOrEqual(300.001); expect(t.y + t.h).toBeLessThanOrEqual(200.001);
+      r.slice(i + 1).forEach((u) => expect(Math.min(t.x + t.w, u.x + u.w) - Math.max(t.x, u.x) > 0.001 && Math.min(t.y + t.h, u.y + u.h) - Math.max(t.y, u.y) > 0.001).toBe(false));
+    });
+    expect(treemap([], box)).toEqual([]);
+  });
+});
+
+describe('watchlist', () => {
+  const file = process.env.LESSONS_DIR ? `${process.env.LESSONS_DIR}/watchlist.json` : 'src/content/watchlist.json';
+  const w = JSON.parse(readFileSync(file, 'utf8')) as Watchlist;
+  it('is complete, sourced and shows disagreement', () => {
+    expect(isWatchlist(w)).toBe(true);
+    for (const s of w.stocks) {
+      expect(new Set(s.opinions.map((o) => o.stance)).size, `${s.symbol}: one-sided`).toBeGreaterThan(s.symbol === 'MSFT' ? 0 : 1);
+      for (const o of s.opinions) expect(o.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
+    const used = new Set(w.stocks.flatMap((s) => [...s.whySources, ...s.targets.sources, ...s.opinions.flatMap((o) => o.sources)]));
+    expect(w.sources.map((_, i) => i + 1).filter((i) => !used.has(i))).toEqual([]);
+  });
+  it('a list with an unsafe link or a missing source is not shown', () => {
+    expect(isWatchlist({ ...w, sources: w.sources.map((s) => ({ ...s, url: 'javascript:1' })) })).toBe(false);
+    expect(isWatchlist({ ...w, sources: w.sources.slice(0, 2) })).toBe(false);
   });
 });

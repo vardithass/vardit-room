@@ -105,6 +105,27 @@ describe('price proxy', () => {
     spy.mockRestore(); log.mockRestore();
   });
 
+  it('returns the last close on or before a date, once per symbol and date', async () => {
+    const f = vi.fn(async (url: string | URL | Request) => String(url).includes('time_series')
+      ? new Response(JSON.stringify({ status: 'ok', values: [{ datetime: '2026-12-21', close: '9' }, { datetime: '2026-12-18', close: '7.5' }, { datetime: '2026-12-17', close: '7' }] }))
+      : new Response(JSON.stringify({ c: 10, t: NOW / 1000 }))) as unknown as typeof fetch;
+    const d = deps(f);
+    const ask = async () => ((await (await handlePrices(req({ symbols: ['SPY'], closes: [{ symbol: 'SPY', date: '2026-12-19' }] }), d)).json()) as { closes: Record<string, string> }).closes;
+    expect(await ask()).toEqual({ 'SPY@2026-12-19': '7.5' });
+    expect(await ask()).toEqual({ 'SPY@2026-12-19': '7.5' });
+    expect((f as unknown as ReturnType<typeof vi.fn>).mock.calls.filter((c) => String(c[0]).includes('time_series'))).toHaveLength(1);
+  });
+
+  it('rejects malformed, future or too many history requests, and survives a provider error', async () => {
+    const d = deps(finnhubOk);
+    for (const closes of ['x', [null], [{ symbol: 'spy', date: '2026-12-01' }], [{ symbol: 'SPY', date: '2026-13-40' }], [{ symbol: 'SPY', date: '2026-12-21' }], Array(9).fill({ symbol: 'SPY', date: '2026-12-01' })]) {
+      expect((await handlePrices(req({ symbols: ['SPY'], closes }), d)).status).toBe(400);
+    }
+    const r = await handlePrices(req({ symbols: ['SPY'], closes: [{ symbol: 'SPY', date: '2026-12-01' }] }), d);
+    expect(r.status).toBe(200);
+    expect(((await r.json()) as { closes: object }).closes).toEqual({});
+  });
+
   it('the cache stores no session, user or IP information next to symbols', async () => {
     const kv = new MemoryKV();
     await handlePrices(req({ symbols: ['NVDA'] }), deps(finnhubOk, kv));
