@@ -38,7 +38,7 @@ function Privacy({ settings }: { settings: AppSettings }) {
         <input type="checkbox" className="mt-1 w-auto" checked={false} disabled />
         <span>שליחת נתוני תיק למנוע AI – כבוי. האפשרות תופיע בשלב 3, ותדרוש אישור מפורש.</span>
       </label>
-      <p className="mt-2 text-sm text-muted">ניירות שסומנו "פרטי" במסך האחזקות לא נשלחים לשרת גם כשהמצב הפרטי כבוי.</p>
+      <p className="mt-2 text-sm text-muted">ניירות שסומנו "פרטי" לא נשלחים לשרת גם כשהמצב הפרטי כבוי. כדי לאמוד אותם נשלח רק שם של קרן מדד כללית, למשל SPY.</p>
     </Card>
   );
 }

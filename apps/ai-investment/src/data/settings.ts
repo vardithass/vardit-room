@@ -12,6 +12,7 @@ export interface AppSettings {
   lastBackupAt: string | null;
   backupReminderDays: number;
   lastVisitAt: string | null;
+  lastSyncAt: string | null;
   /** Explicit opt-in for sending portfolio data to an AI provider (phase 3). Off by default. */
   aiPortfolioSharing: boolean;
   textSize: 'normal' | 'large' | 'xlarge';
@@ -21,7 +22,7 @@ export interface AppSettings {
 
 export const DEFAULT_SETTINGS: AppSettings = {
   dataset: 'real', privateMode: false, displayCurrency: 'ILS', thresholds: DEFAULT_THRESHOLDS,
-  lastBackupAt: null, backupReminderDays: 14, lastVisitAt: null, aiPortfolioSharing: false,
+  lastBackupAt: null, backupReminderDays: 14, lastVisitAt: null, lastSyncAt: null, aiPortfolioSharing: false,
   textSize: 'normal', introDone: false, lessonsRead: [],
 };
 

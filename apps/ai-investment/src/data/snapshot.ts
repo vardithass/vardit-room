@@ -1,6 +1,8 @@
 import { getDB, newId } from './db';
 import { D, parseNumber } from '../domain/money';
 import { isValidISODate } from '../domain/dates';
+import { ESTIMATE_BASE, type EstimateBase } from '../domain/portfolio/estimate';
+import { isValidSymbol } from '../security/privacy';
 import type { AssetClass, Dataset, GroupId, Instrument } from '../domain/types';
 
 /**
@@ -14,8 +16,9 @@ const CLASSES: AssetClass[] = ['stock', 'etf', 'bond', 'fund', 'cash', 'other'];
 export interface SnapshotHolding {
   symbol: string; name: string; currency: string; quantity: string; avgCost: string; price: string;
   group: GroupId; assetClass: AssetClass; autoPrice: boolean; about?: string; tags?: string[];
+  proxy?: { symbol: string; date: string; fx: boolean };
 }
-export interface Snapshot { format: typeof FORMAT; version: 1; asOf: string; fx: Record<string, string>; holdings: SnapshotHolding[] }
+export interface Snapshot { format: typeof FORMAT; version: 1; asOf: string; fx: Record<string, string>; holdings: SnapshotHolding[]; estimateBase?: EstimateBase }
 
 export function parseSnapshot(text: string): Snapshot {
   let raw: Partial<Snapshot>;
@@ -35,14 +38,17 @@ export function parseSnapshot(text: string): Snapshot {
     if (!/^[A-Z]{3}$/.test(h.currency)) throw bad('מטבע לא תקין');
     if (h.currency !== 'ILS' && !positive(fx[h.currency])) throw bad('חסר שער מטבע');
     if (!GROUPS.includes(h.group) || !CLASSES.includes(h.assetClass)) throw bad('סוג לא מוכר');
+    if (h.proxy && (!isValidSymbol(h.proxy.symbol) || !isValidISODate(h.proxy.date) || typeof h.proxy.fx !== 'boolean')) throw bad('מדד ייחוס לא תקין');
   }
+  const base = raw.estimateBase;
+  if (raw.holdings.some((h) => h.proxy) && !(positive(base?.usd) && base?.closes && Object.values(base.closes).every(positive))) throw new Error('חסרים נתוני הייחוס לאומדן');
   return raw as Snapshot;
 }
 
 export async function loadSnapshot(s: Snapshot, dataset: Dataset = 'real'): Promise<number> {
   const db = getDB();
   const now = new Date().toISOString();
-  return db.transaction('rw', [db.accounts, db.instruments, db.transactions, db.prices, db.fxRates], async () => {
+  return db.transaction('rw', [db.accounts, db.instruments, db.transactions, db.prices, db.fxRates, db.settings], async () => {
     const accounts = await db.accounts.where('dataset').equals(dataset).toArray();
     const all = await db.transactions.where('dataset').equals(dataset).toArray();
     const openings = all.filter((t) => t.type === 'opening');
@@ -63,7 +69,7 @@ export async function loadSnapshot(s: Snapshot, dataset: Dataset = 'real'): Prom
       const inst: Instrument = {
         id: old?.id ?? newId(), symbol: h.symbol, name: h.name, exchange: old?.exchange ?? '', currency: h.currency, assetClass: h.assetClass,
         // A choice to keep an instrument private is never undone by a file.
-        privateManual: old?.privateManual || !h.autoPrice, group: h.group, about: h.about, tags: h.tags, dataset,
+        privateManual: old?.privateManual || !h.autoPrice, group: h.group, about: h.about, tags: h.tags, proxy: h.proxy, dataset,
       };
       await db.instruments.put(inst);
       const fx = h.currency === 'ILS' ? undefined : s.fx[h.currency];
@@ -72,6 +78,8 @@ export async function loadSnapshot(s: Snapshot, dataset: Dataset = 'real'): Prom
         amount: D(h.quantity).times(h.price).toString(), currency: h.currency, fxRateToILS: fx, dataset,
       });
       await db.prices.where('[instrumentId+date]').equals([inst.id, s.asOf]).filter((p) => p.source === 'manual').delete();
+      // The new file is the truth from its date on; estimates start again from it.
+      await db.prices.where('instrumentId').equals(inst.id).filter((p) => p.quality === 'estimated' && p.date >= s.asOf).delete();
       await db.prices.add({
         instrumentId: inst.id, date: s.asOf, close: h.price, currency: h.currency, source: 'manual', retrievedAt: now, quality: 'manual', infoClass: 'market',
       });
@@ -80,6 +88,7 @@ export async function loadSnapshot(s: Snapshot, dataset: Dataset = 'real'): Prom
       const pair = `${cur}/ILS`;
       if (!(await db.fxRates.where('[pair+date]').equals([pair, s.asOf]).count())) await db.fxRates.add({ pair, date: s.asOf, rate, source: 'snapshot', retrievedAt: now });
     }
+    await db.settings.put({ key: ESTIMATE_BASE, value: s.estimateBase ? { ...s.estimateBase, asOf: s.asOf } : null });
     return s.holdings.length;
   });
 }

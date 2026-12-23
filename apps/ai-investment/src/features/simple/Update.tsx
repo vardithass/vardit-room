@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import type { PortfolioData } from '../../data/usePortfolio';
 import type { AppSettings } from '../../data/settings';
+import { saveSetting } from '../../data/settings';
 import { loadSnapshot, parseSnapshot, type Snapshot } from '../../data/snapshot';
 import { refreshFx, refreshPrices } from '../../services/marketData';
 import { getToken, signIn } from '../../services/session';
-import { symbolsAllowedToLeave } from '../../security/privacy';
+import { proxySymbols, symbolsAllowedToLeave } from '../../security/privacy';
 import { heDate } from '../../ui/format';
 
 const latest = (ds: string[]) => ds.sort().at(-1);
@@ -16,17 +17,19 @@ export function Update({ data, settings, openMenu }: { data: PortfolioData; sett
   const demo = settings.dataset === 'demo';
   const autoIds = new Set(data.instruments.filter((i) => !i.privateManual).map((i) => i.id));
   const auto = latest(data.prices.filter((p) => autoIds.has(p.instrumentId)).map((p) => p.date));
-  const manual = latest(data.prices.filter((p) => !autoIds.has(p.instrumentId)).map((p) => p.date));
-  const hasAuto = symbolsAllowedToLeave(data.instruments, settings.privateMode).length > 0;
+  const manual = latest(data.prices.filter((p) => !autoIds.has(p.instrumentId) && p.quality !== 'estimated').map((p) => p.date));
+  const hasAuto = symbolsAllowedToLeave(data.instruments, settings.privateMode).length + proxySymbols(data.instruments, settings.privateMode).length > 0;
 
   async function updateNow() {
     setBusy(true); setMsg(null);
     try {
       if (hasAuto && !(await getToken())) await signIn();
+      await refreshFx([...new Set(['USD', ...data.instruments.map((i) => i.currency)])]).catch(() => 0);
       const r = hasAuto ? await refreshPrices(settings.dataset) : null;
       if (r?.error) throw new Error(r.error);
-      await refreshFx([...new Set(data.instruments.map((i) => i.currency))]).catch(() => 0);
+      if (r) await saveSetting('lastSyncAt', new Date().toISOString());
       const text = [r ? `עודכנו ${r.updated} מחירים מארצות הברית.` : 'שער המטבע נבדק.'];
+      if (r?.estimated) text.push(`חושב אומדן ל-${r.estimated} ניירות מתל אביב.`);
       if (r?.unavailable.length) text.push(`לא נמצא מחיר עבור ${r.unavailable.join(', ')}.`);
       if (r?.outliers.length) text.push(`ב-${r.outliers.join(', ')} יש קפיצה חריגה. בודקים ומאשרים בתפריט, תחת "אחזקות".`);
       setMsg({ ok: true, text: text.join(' ') });
@@ -43,10 +46,10 @@ export function Update({ data, settings, openMenu }: { data: PortfolioData; sett
           <h2 className="text-2xl font-semibold">עדכון מחירים</h2>
           <dl className="my-4 divide-y divide-line border-y border-line">
             <div className="flex justify-between gap-3 py-3"><dt>ניירות מארצות הברית</dt><dd>{auto ? heDate(auto) : 'אין'}</dd></div>
-            <div className="flex justify-between gap-3 py-3"><dt>ניירות מתל אביב</dt><dd>{manual ? heDate(manual) : 'אין'}</dd></div>
+            <div className="flex justify-between gap-3 py-3"><dt>ניירות מתל אביב, מחיר אמיתי</dt><dd>{manual ? heDate(manual) : 'אין'}</dd></div>
           </dl>
           <button className="btn btn-primary min-h-14 w-full text-lg" disabled={busy} onClick={updateNow}>{busy ? 'מעדכן...' : 'עדכון עכשיו'}</button>
-          <p className="mt-2 text-muted">הכפתור מעדכן את הניירות מארצות הברית ואת שער הדולר. ייתכן שיופיע זיהוי Face ID.</p>
+          <p className="mt-2 text-muted">המחירים מתעדכנים לבד כשהאפליקציה פתוחה. פעם ב-12 שעות צריך לאשר עם Face ID.</p>
         </section>
       )}
 
@@ -54,7 +57,7 @@ export function Update({ data, settings, openMenu }: { data: PortfolioData; sett
         <section>
           <h2 className="text-xl font-semibold">{data.transactions.length ? 'עדכון הניירות מתל אביב' : 'טעינת התיק'}</h2>
           <p className="my-3">{data.transactions.length
-            ? 'אין להם מקור מחירים חינמי. פעם בחודש שולחים ל-Claude צילום של התיק, מקבלים קובץ חדש וטוענים אותו כאן.'
+            ? 'אין להם מקור מחירים חינמי, ולכן בין קובץ לקובץ מוצג אומדן. פעם בחודש שולחים ל-Claude צילום של התיק, מקבלים קובץ חדש וטוענים אותו כאן.'
             : 'בוחרים את קובץ התיק שקיבלת מ-Claude. הקובץ נקרא במכשיר בלבד ולא נשלח לשום מקום.'}</p>
           <label className={`btn flex w-full items-center justify-center ${data.transactions.length ? '' : 'btn-primary'}`}>בחירת קובץ התיק
             <input type="file" accept=".json,application/json" className="sr-only" onChange={async (e) => {

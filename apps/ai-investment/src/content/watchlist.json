@@ -1,0 +1,104 @@
+{
+  "date": "2026-12-23",
+  "intro": "חמש חברות, אחת מכל חוליה בשרשרת שמפעילה את ה-AI: ענן, ייצור שבבים, זיכרון, מדידה וחשמל. בחרתי אותן כי כל אחת מלמדת משהו אחר על הענף, ולא כי כדאי לקנות אותן.",
+  "lesson": "שימי לב: כמעט אף אנליסט לא כותב \"למכור\". מתוך 58 שעוקבים אחרי מיקרוסופט, אפס. לכן המילה \"קנייה\" לבדה אומרת מעט. חשוב יותר לקרוא את הנימוק, לבדוק אם היעד עולה או יורד, ולחפש את מי שחולק.",
+  "stocks": [
+    {
+      "symbol": "MSFT", "name": "מיקרוסופט", "icon": "cloud", "role": "ענן: משכירה כוח מחשוב ל-AI",
+      "what": "מוכרת תוכנות לעסקים ומפעילה את Azure, אחד משלושת שירותי הענן הגדולים בעולם. מחזיקה גם כ-27% מ-OpenAI.",
+      "why": "היא מקום טוב לבדוק אם AI באמת מכניס כסף. Azure גדל ב-48% ברבעון האחרון, אבל המזומן שנשאר אחרי ההשקעות ירד ב-27%.",
+      "whySources": [1, 2, 3],
+      "price": { "value": 458.76, "asOf": "2026-12-21" },
+      "targets": { "low": 440, "avg": 634.14, "high": 870, "note": "58 אנליסטים", "sources": [4] },
+      "opinions": [
+        { "who": "ארטי וולה, JPMorgan", "stance": "buy", "target": 625, "date": "2026-12-15", "reason": "הבנק הוסיף את המניה לרשימת המועדפות שלו. היעד מניח מכפיל של 24.", "sources": [5] },
+        { "who": "טיילר רדקה, Citi", "stance": "buy", "target": 650, "date": "2026-12-18", "reason": "נשאר בקנייה, אבל הוריד את היעד מ-680 כי הוא צופה צמיחה איטית יותר ב-Microsoft 365.", "sources": [6] }
+      ],
+      "risks": ["ההשקעות גדלות מהר מהמזומן שנכנס.", "חלק מהביקוש תלוי ב-OpenAI, שלפי דיווחים מוכרת פחות מהתוכנית."],
+      "check": "בדוח הבא: האם Azure עמד בתחזית של 49% עד 50%, והאם המזומן הפנוי חזר לגדול.",
+      "via": { "tag": "sp500", "weight": 0.0498, "text": "היא כ-5% ממדד S&P 500." }
+    },
+    {
+      "symbol": "TSM", "name": "TSMC", "icon": "chip", "role": "ייצור: מייצרת שבבים שאחרים מתכננים",
+      "what": "חברה מטאיוואן שמייצרת שבבים עבור חברות אחרות, ובהן Nvidia ו-Apple.",
+      "why": "כמעט כל שבב AI מתקדם עובר דרכה, ולכן ההכנסות שלה הן מד חום לענף. בנובמבר הן היו גבוהות ב-63.5% מלפני שנה, אבל נמוכות ב-4.3% מאוקטובר.",
+      "whySources": [7],
+      "price": { "value": 355.06, "asOf": "2026-12-18" },
+      "targets": { "low": 440, "avg": 592.09, "high": 1000, "note": "21 אנליסטים", "sources": [8] },
+      "opinions": [
+        { "who": "מארק לי, Bernstein", "stance": "buy", "target": 600, "date": "2026-11-04", "reason": "העלה את היעד מ-554. במקור שקראתי לא פורט הנימוק.", "sources": [9] },
+        { "who": "Zacks Research", "stance": "hold", "date": "2026-12-10", "reason": "הורידה את הדירוג מ\"קנייה חזקה\" ל\"החזקה\". במקור שקראתי לא פורט הנימוק.", "sources": [9] }
+      ],
+      "risks": ["רוב הייצור מרוכז בטאיוואן, אזור של מתיחות עם סין.", "חוק השבבים החדש עלול לצמצם מכירות של הלקוחות שלה."],
+      "check": "דיווח ההכנסות החודשי. כמה חודשים רצופים של ירידה יהיו סימן מוקדם להאטה.",
+      "via": { "tag": "emerging", "text": "קרנות על שווקים מתפתחים וקרנות שבבים כוללות אותה בדרך כלל." }
+    },
+    {
+      "symbol": "MU", "name": "מיקרון", "icon": "memory", "role": "זיכרון: שבבים ששומרים את המידע ליד המעבד",
+      "what": "אחת מיצרניות הזיכרון הגדולות בעולם. מערכות AI צריכות כמויות גדולות של זיכרון מהיר.",
+      "why": "היא מלמדת מה זו מניה מחזורית. ההכנסות ברבעון האחרון קפצו ל-63.6 מיליארד דולר, יותר מפי ארבעה מלפני שנה, והמניה ירדה. המשקיעים חוששים שמחירי הזיכרון קרובים לשיא.",
+      "whySources": [10],
+      "price": { "value": 806.37, "asOf": "2026-12-18" },
+      "targets": { "low": 760, "avg": 1300.46, "high": 1650, "note": "ממוצע של MarketBeat, קצוות מתוך היעדים שקראתי", "sources": [10, 11, 12] },
+      "opinions": [
+        { "who": "TD Cowen", "stance": "buy", "target": 1200, "date": "2026-12-18", "reason": "נשארה בקנייה, אבל הורידה את היעד מ-1,600.", "sources": [10] },
+        { "who": "מארק לי, Bernstein", "stance": "hold", "target": 760, "date": "2026-12-07", "reason": "צופה שמחירי הזיכרון יגיעו לשיא בתוך 6 עד 12 חודשים. הוריד את היעד מ-1,300.", "sources": [12, 13] }
+      ],
+      "risks": ["מחירי זיכרון עולים ויורדים בחדות, והרווח איתם.", "מכפיל של פחות מ-4 נראה זול, אבל הוא אומר שהשוק מצפה שהרווח יירד."],
+      "check": "מחירי הזיכרון ותחזית החברה לרבעון הבא.",
+      "via": { "tag": "sp500", "text": "היא חלק ממדד S&P 500." }
+    },
+    {
+      "symbol": "GEV", "name": "GE Vernova", "icon": "bolt", "role": "חשמל: טורבינות וציוד לרשת",
+      "what": "מייצרת טורבינות גז, טורבינות רוח וציוד לרשתות חשמל.",
+      "why": "מרכזי נתונים צריכים הרבה חשמל, ולכן ה-AI מגיע גם לחברות שלא נראות קשורות. לחברה יש הזמנות של 197 מיליארד דולר שעוד לא סופקו.",
+      "whySources": [14],
+      "price": { "value": 800.07, "asOf": "2026-12-22" },
+      "targets": { "low": 498, "avg": 1097.46, "high": 1400, "note": "37 אנליסטים", "sources": [15, 16] },
+      "opinions": [
+        { "who": "אנדרו קפלוביץ, Citi", "stance": "buy", "target": 988, "date": "2026-12-15", "reason": "העלה את הדירוג. לדעתו המחיר אחרי הירידה מגלם צמיחה איטית בהרבה ממה שצפוי.", "sources": [17] },
+        { "who": "סיימון טוין, Rothschild & Co Redburn", "stance": "hold", "target": 590, "date": "2026-12-04", "reason": "חושש מעודף גדול של טורבינות גז, שיימשך אל תוך שנות ה-30. הוריד את היעד מ-1,200.", "sources": [18] }
+      ],
+      "risks": ["חלק מההזמנות הן שריון מקום ולא חוזה סופי.", "אם בניית מרכזי הנתונים תאט, הביקוש לטורבינות ייחלש."],
+      "check": "כמה שריונים הופכים להזמנות סופיות בכל רבעון.",
+      "via": { "tag": "sp500", "text": "היא חלק ממדד S&P 500." }
+    },
+    {
+      "symbol": "NVMI", "name": "נובה", "icon": "ruler", "role": "מדידה: בודקת שבבים בזמן הייצור",
+      "what": "חברה ישראלית מרחובות. מפתחת מכשירים שמודדים שכבות זעירות בשבב בזמן שהוא מיוצר.",
+      "why": "היא מראה איך חברה ישראלית נהנית מהבנייה של ענף ה-AI בלי לייצר שבבים. ההכנסות ברבעון השלישי היו שיא של 287.8 מיליון דולר, 28% יותר מלפני שנה.",
+      "whySources": [19],
+      "price": { "value": 323, "asOf": "2026-12-18" },
+      "targets": { "low": 360, "avg": 390, "high": 500, "note": "ממוצע מקורב, קצוות מתוך היעדים שקראתי", "sources": [20, 21] },
+      "opinions": [
+        { "who": "Cantor Fitzgerald", "stance": "buy", "target": 360, "date": "2026-12-16", "reason": "נשארה בהמלצה חיובית, אבל הורידה את היעד מ-400.", "sources": [21] },
+        { "who": "Citi", "stance": "hold", "target": 415, "date": "2026-10-08", "reason": "הורידה את הדירוג מקנייה. במקור שקראתי לא פורט הנימוק.", "sources": [21] }
+      ],
+      "risks": ["ארבעה לקוחות גדולים אחראים כל אחד ליותר מ-10% מהמכירות.", "המניה תלויה בקצב שבו יצרניות השבבים בונות מפעלים."],
+      "check": "התחזית לשנת 2027 ושיעור המכירות לסין."
+    }
+  ],
+  "sources": [
+    { "name": "Vandata, תוצאות ענקיות הענן", "date": "2026-10-30", "url": "https://vandatateam.com/blog/ai-capex" },
+    { "name": "Seeking Alpha על מיקרוסופט", "date": "2026-11-18", "url": "https://seekingalpha.com/article/4968528-microsoft-azure-accelerates-and-cash-conversion-becomes-the-test" },
+    { "name": "Perplexity Finance, MSFT", "date": "2026-12-08", "url": "https://www.perplexity.ai/finance/MSFT" },
+    { "name": "StockAnalysis, תחזיות MSFT", "date": "2026-12-21", "url": "https://stockanalysis.com/stocks/msft/forecast/" },
+    { "name": "Price Target, JPMorgan", "date": "2026-12-15", "url": "https://price-target.com/2026/12/15/180826/" },
+    { "name": "The Optimist, Citi", "date": "2026-12-20", "url": "https://theoptimist.news/microsoft-stock-price-forecast/" },
+    { "name": "TSMC, דיווח הכנסות ל-SEC", "date": "2026-12-10", "url": "https://www.sec.gov/Archives/edgar/data/0001046179/000104617926000870/tsm-revenue20261210.htm" },
+    { "name": "StockAnalysis, תחזיות TSM", "date": "2026-12-18", "url": "https://stockanalysis.com/stocks/tsm/forecast/" },
+    { "name": "MarketBeat, TSM", "date": "2026-12-14", "url": "https://www.marketbeat.com/instant-alerts/price-taiwan-semiconductor-manufacturing-nyse-tsm-stock-price-down-23-should-you-sell-2026-12-14/" },
+    { "name": "MarketBeat, MU", "date": "2026-12-18", "url": "https://www.marketbeat.com/instant-alerts/price-micron-technology-nasdaq-mu-shares-gap-down-on-analyst-downgrade-2026-12-18/" },
+    { "name": "MarketBeat, MU ו-Needham", "date": "2026-12-10", "url": "https://www.marketbeat.com/instant-alerts/price-micron-technology-nasdaq-mu-shares-down-4-on-analyst-downgrade-2026-12-10/" },
+    { "name": "Yahoo Finance, Bernstein על מיקרון", "date": "2026-12-09", "url": "https://finance.yahoo.com/markets/stocks/articles/micron-stocks-fall-6-73-175412822.html" },
+    { "name": "Benzinga, מיקרון", "date": "2026-12-21", "url": "https://benzinga.com/markets/tech/26/12/64329078/micron-stock-death-cross-analyst-warns-deep-correction-bernstein-downgrade" },
+    { "name": "Benzinga, GE Vernova", "date": "2026-12-10", "url": "https://www.benzinga.com/markets/large-cap/26/12/64000216/ge-vernova-reveals-new-gas-turbine-deals-japan-canada-expanding-global-power-footprint" },
+    { "name": "Yahoo Finance, GEV", "date": "2026-12-19", "url": "https://finance.yahoo.com/quote/GEV/" },
+    { "name": "StockAnalysis, GEV", "date": "2026-12-22", "url": "https://stockanalysis.com/stocks/gev/" },
+    { "name": "24/7 Wall St, Citi על GEV", "date": "2026-12-15", "url": "https://247wallst.com/investing/2026/12/15/ge-vernova-stock-has-40-upside-citi-says/" },
+    { "name": "24/7 Wall St, Redburn על GEV", "date": "2026-12-07", "url": "https://247wallst.com/investing/2026/12/07/ge-vernova-stock-is-down-33-from-its-record-time-to-buy-the-dip/" },
+    { "name": "Nova, תוצאות הרבעון ל-SEC", "date": "2026-11-05", "url": "https://www.sec.gov/Archives/edgar/data/1109345/000117891326005034/zk2636340.htm" },
+    { "name": "Tickeron, נובה", "date": "2026-12-18", "url": "https://tickeron.com/ticker/NVMI/" },
+    { "name": "MarketBeat, נובה", "date": "2026-12-22", "url": "https://www.marketbeat.com/instant-alerts/price-nova-nasdaq-nvmi-shares-gap-down-should-you-sell-2026-12-22/" }
+  ]
+}
