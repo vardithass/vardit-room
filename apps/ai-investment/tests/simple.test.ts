@@ -8,7 +8,7 @@ import { exposure, groupHoldings, totalGain } from '../src/domain/portfolio/simp
 import { symbolsAllowedToLeave } from '../src/security/privacy';
 import { buildLedger } from '../src/domain/portfolio/holdings';
 import { acc, tx } from './fixtures';
-import type { Lesson } from '../src/content/lessons';
+import { fetchLessons, isLesson, mergeLessons, type Lesson } from '../src/content/lessons';
 
 let n = 0;
 beforeEach(async () => { setDB(new AppDB(`simple-${++n}`)); await getDB().open(); });
@@ -79,11 +79,12 @@ describe('opening balance', () => {
 });
 
 describe('lessons', () => {
-  const dir = 'src/content/lessons';
+  const dir = process.env.LESSONS_DIR ?? 'src/content/lessons';
   const TAGS = ['sp500', 'global', 'bigfunds', 'tech', 'semis', 'israel', 'bonds', 'bitcoin', 'energy', 'defense', 'fx'];
-  for (const f of readdirSync(dir)) it(`${f} is complete, sourced and general`, () => {
+  for (const f of readdirSync(dir).filter((x) => /^\d.*\.json$/.test(x))) it(`${f} is complete, sourced and general`, () => {
     const l = JSON.parse(readFileSync(`${dir}/${f}`, 'utf8')) as Lesson;
     expect(f).toBe(`${l.id}.json`);
+    expect(isLesson(l, l.id)).toBe(true);
     expect(l.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(l.short.length).toBeGreaterThan(1);
     expect(l.concept.paragraphs.length).toBeGreaterThan(1);
@@ -100,5 +101,26 @@ describe('lessons', () => {
     for (const e of [...l.exposures, ...l.lookThrough]) expect(TAGS).toContain(e.tag);
     for (const t of l.lookThrough) { expect(t.weight).toBeGreaterThan(0); expect(t.weight).toBeLessThanOrEqual(1); }
     for (const q of l.quiz) expect(q.options[q.answer]).toBeDefined();
+  });
+});
+
+describe('lesson feed', () => {
+  const base = JSON.parse(readFileSync('src/content/lessons/2026-12-23.json', 'utf8')) as Lesson;
+  const mk = (id: string, over: object = {}) => ({ ...base, id, date: id, ...over });
+  const feed = (files: Record<string, unknown>) => (async (u: string) => {
+    const k = u.split('/').pop()!;
+    return k in files ? new Response(JSON.stringify(files[k])) : new Response('', { status: 404 });
+  }) as unknown as typeof fetch;
+
+  it('adds new lessons, and skips broken or unsafe ones', async () => {
+    const got = await fetchLessons([base], feed({
+      'index.json': ['2026-12-23', '2026-12-27', '2026-12-30', '2027-01-03', '../x'],
+      '2026-12-23.json': base, '2026-12-27.json': mk('2026-12-27'), '2026-12-30.json': { id: '2026-12-30' },
+      '2027-01-03.json': mk('2027-01-03', { sources: base.sources.map((s) => ({ ...s, url: 'javascript:alert(1)' })) }),
+    }));
+    expect(mergeLessons([base], got).map((l) => l.id)).toEqual(['2026-12-27', '2026-12-23']);
+  });
+  it('returns nothing when the feed does not exist', async () => {
+    expect(await fetchLessons([base], feed({}))).toEqual([]);
   });
 });

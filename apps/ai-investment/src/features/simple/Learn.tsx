@@ -2,18 +2,18 @@ import { useState } from 'react';
 import type { PortfolioData } from '../../data/usePortfolio';
 import type { Valuation } from '../../domain/portfolio/valuation';
 import { exposure } from '../../domain/portfolio/simple';
-import { LESSONS, type Claim, type Lesson } from '../../content/lessons';
+import { type Claim, type Lesson } from '../../content/lessons';
 import { saveSetting } from '../../data/settings';
 import { Money } from '../../ui/kit';
 import { heDate } from '../../ui/format';
 
 const KIND: Record<Claim['kind'], string> = { fact: 'עובדה', report: 'דיווח שלא אושר', assessment: 'הערכה' };
 
-export function Learn({ data, valuation, read }: { data: PortfolioData; valuation: Valuation; read: string[] }) {
-  const [id, setId] = useState(LESSONS[0]?.id);
-  const lesson = LESSONS.find((l) => l.id === id);
+export function Learn({ lessons, data, valuation, read }: { lessons: Lesson[]; data: PortfolioData; valuation: Valuation; read: string[] }) {
+  const [id, setId] = useState<string | null>(null);
+  const lesson = lessons.find((l) => l.id === id) ?? lessons[0];
   if (!lesson) return <p>עוד אין שיעורים.</p>;
-  const others = LESSONS.filter((l) => l.id !== lesson.id);
+  const others = lessons.filter((l) => l.id !== lesson.id);
   const open = (next: string) => { setId(next); document.querySelector('main')?.scrollTo(0, 0); };
   return (
     <div className="space-y-8">
