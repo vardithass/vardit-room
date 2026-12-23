@@ -12,6 +12,8 @@ export type Quality = 'live' | 'cached' | 'stale' | 'manual' | 'missing' | 'outl
 
 export type AssetClass = 'stock' | 'etf' | 'bond' | 'fund' | 'cash' | 'other';
 
+export type GroupId = 'broad' | 'tech' | 'israel' | 'bonds' | 'bitcoin' | 'themes' | 'other';
+
 export interface Account {
   id: string;
   name: string;
@@ -34,10 +36,15 @@ export interface Instrument {
   providerSymbols?: Record<string, string>;
   /** Privacy: never send this symbol to the server; prices are entered manually. */
   privateManual: boolean;
+  /** Plain-language grouping, explanation and exposure tags. Loaded from the user's private portfolio file, never from the repo. */
+  group?: GroupId;
+  about?: string;
+  tags?: string[];
   dataset: Dataset;
 }
 
-export type TransactionType = 'buy' | 'sell' | 'dividend' | 'fee' | 'deposit' | 'withdrawal' | 'split';
+/** 'opening' = holding that existed before the app: quantity + average cost; `amount` holds its market value that day. */
+export type TransactionType = 'opening' | 'buy' | 'sell' | 'dividend' | 'fee' | 'deposit' | 'withdrawal' | 'split';
 
 export interface Transaction {
   id: string;

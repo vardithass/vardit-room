@@ -38,7 +38,7 @@ export function fxToILS(t: Transaction): Decimal | null {
 
 /** Stable chronological order; on the same date, splits first, then buys, then sells, then cash events. */
 const ORDER: Record<Transaction['type'], number> = {
-  split: 0, deposit: 1, buy: 2, sell: 3, dividend: 4, fee: 5, withdrawal: 6,
+  opening: -1, split: 0, deposit: 1, buy: 2, sell: 3, dividend: 4, fee: 5, withdrawal: 6,
 };
 export function sortTransactions(txs: Transaction[]): Transaction[] {
   return [...txs].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : ORDER[a.type] - ORDER[b.type]));
@@ -80,6 +80,7 @@ export function buildLedger(txs: Transaction[], asOf?: ISODate): Ledger {
     const fees = D(t.fees);
 
     switch (t.type) {
+      case 'opening':
       case 'buy':
       case 'sell': {
         if (!t.instrumentId || !t.quantity || !t.price) { issue('חסרים נייר, כמות או מחיר'); continue; }
@@ -88,13 +89,14 @@ export function buildLedger(txs: Transaction[], asOf?: ISODate): Ledger {
         if (q.lte(0) || price.lt(0)) { issue('כמות חייבת להיות חיובית ומחיר לא שלילי'); continue; }
         const p = pos(t);
         if (p.currency !== t.currency) { issue(`מטבע העסקה (${t.currency}) שונה ממטבע הנייר (${p.currency})`); continue; }
-        if (t.type === 'buy') {
+        if (t.type !== 'sell') {
           const cost = q.times(price).plus(fees);
           p.quantity = p.quantity.plus(q);
           p.costLocal = p.costLocal.plus(cost);
           p.costILS = p.costILS.plus(cost.times(fx));
           p.feesILS = p.feesILS.plus(fees.times(fx));
-          addCash(t.accountId, t.currency, cost.neg());
+          // An opening balance was paid for before tracking began, so it does not touch tracked cash.
+          if (t.type === 'buy') addCash(t.accountId, t.currency, cost.neg());
         } else {
           if (q.gt(p.quantity)) { issue('מכירה של יותר יחידות ממה שקיים בתיק'); continue; }
           const share = q.div(p.quantity);

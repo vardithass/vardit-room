@@ -8,3 +8,7 @@ dev-dist
 *.local
 coverage
 *.tsbuildinfo
+
+# Private portfolio files never enter the repo
+portfolio-*.json
+*.aii.json

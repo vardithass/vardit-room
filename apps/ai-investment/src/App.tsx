@@ -1,7 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { loadSettings, saveSetting, DEFAULT_SETTINGS } from './data/settings';
-import { getDB } from './data/db';
+import { loadSettings, saveSetting, DEFAULT_SETTINGS, type AppSettings } from './data/settings';
 import { useAnalysis, usePortfolioData } from './data/usePortfolio';
 import { Overview } from './features/overview/Overview';
 import { Holdings } from './features/portfolio/Holdings';
@@ -9,86 +8,121 @@ import { Transactions } from './features/portfolio/Transactions';
 import { Accounts } from './features/portfolio/Accounts';
 import { Import } from './features/portfolio/Import';
 import { Settings } from './features/settings/Settings';
-import { Upcoming } from './features/placeholders/Upcoming';
+import { MyPortfolio } from './features/simple/MyPortfolio';
+import { Learn } from './features/simple/Learn';
+import { Update } from './features/simple/Update';
+import { LESSONS } from './content/lessons';
+import { refreshFx } from './services/marketData';
 
-type Tab = 'overview' | 'portfolio' | 'ai' | 'research' | 'opps' | 'settings';
-const TABS: [Tab, string, string][] = [
-  ['overview', 'סקירה', '◎'], ['portfolio', 'התיק שלי', '▤'], ['ai', 'מודיעין AI', '◈'], ['research', 'מחקר', '◇'], ['opps', 'הזדמנויות', '△'],
-];
+const TABS = [['portfolio', 'התיק שלי'], ['learn', 'AI והשוק'], ['update', 'עדכון']] as const;
+const MENU = [
+  ['settings', 'הגדרות', 'גודל הטקסט, גיבוי, פרטיות וכניסה'],
+  ['overview', 'ניתוח מפורט', 'תשואות, מטבעות ודברים שדורשים בדיקה'],
+  ['holdings', 'אחזקות', 'כל הנתונים על כל נייר ומחיר ידני'],
+  ['transactions', 'עסקאות', 'הוספה ותיקון של קנייה או מכירה'],
+  ['import', 'ייבוא קובץ', 'עסקאות מקובץ CSV'],
+  ['accounts', 'חשבונות', 'ניהול החשבונות'],
+] as const;
+type Screen = (typeof TABS)[number][0] | (typeof MENU)[number][0] | 'menu';
 
 export default function App() {
-  const [tab, setTab] = useState<Tab>('overview');
-  const [sub, setSub] = useState<'holdings' | 'transactions' | 'import' | 'accounts'>('holdings');
-  const settings = useLiveQuery(() => loadSettings(), []) ?? DEFAULT_SETTINGS;
+  const [screen, setScreen] = useState<Screen>('portfolio');
+  const stored = useLiveQuery(() => loadSettings(), []);
+  const settings = stored ?? DEFAULT_SETTINGS;
   const dataset = settings.dataset;
   const data = usePortfolioData(dataset);
   const analysis = useAnalysis(data);
-  const fxStamp = useLiveQuery(async () => (await getDB().fxRates.orderBy('date').last())?.date ?? null, []);
+  const main = useRef<HTMLElement>(null);
+  const go = (s: Screen) => { setScreen(s); main.current?.scrollTo(0, 0); };
 
-  // "Since last visit": remember the previous visit, then stamp this one.
-  const [prevVisit] = useState(() => settings.lastVisitAt);
+  useEffect(() => { document.documentElement.dataset.text = settings.textSize; }, [settings.textSize]);
+
+  const [prevVisit, setPrevVisit] = useState<string | null>(null);
+  const ready = stored !== undefined;
   useEffect(() => {
+    if (!ready) return;
+    setPrevVisit(settings.lastVisitAt);
     const t = setTimeout(() => void saveSetting('lastVisitAt', new Date().toISOString()), 5000);
     return () => clearTimeout(t);
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready]);
+
+  const currencies = useMemo(() => [...new Set(data?.instruments.map((i) => i.currency) ?? [])], [data?.instruments]);
+  // Official exchange rates carry no personal data, so they refresh on their own when the app opens.
+  const fxKey = currencies.filter((c) => c !== 'ILS').sort().join();
+  useEffect(() => { if (fxKey && dataset === 'real') void refreshFx(fxKey.split(',')).catch(() => 0); }, [fxKey, dataset]);
 
   const nameOf = useMemo(() => {
-    const m = new Map(data?.instruments.map((i) => [i.id, i.symbol]) ?? []);
+    const m = new Map(data?.instruments.map((i) => [i.id, i.name]) ?? []);
     return (id: string) => m.get(id) ?? (id.startsWith('cash:') ? 'מזומן' : id);
   }, [data]);
-  const lastPrice = data?.prices.reduce<string | null>((a, p) => (!a || p.retrievedAt > a ? p.retrievedAt : a), null);
-  const currencies = [...new Set(data?.instruments.map((i) => i.currency) ?? [])];
+  const isTab = TABS.some(([k]) => k === screen);
+  const newLesson = !!LESSONS[0] && !settings.lessonsRead.includes(LESSONS[0].id);
 
   return (
-    <div className="mx-auto flex h-full max-w-3xl flex-col">
-      <header className="sticky top-0 z-10 border-b border-line bg-bg/95 px-4 pt-[env(safe-area-inset-top)] backdrop-blur">
-        <div className="flex items-center justify-between py-2">
-          <h1 className="text-base font-semibold">AI Investment Intelligence</h1>
-          <button className={`btn ${tab === 'settings' ? 'btn-primary' : ''}`} onClick={() => setTab('settings')} aria-label="הגדרות">⚙</button>
-        </div>
-        <div className="flex flex-wrap gap-x-3 pb-2 text-[11px] text-muted">
-          {dataset === 'demo' && <span className="rounded bg-warn/20 px-1.5 text-warn">תיק הדגמה – נתונים בדויים</span>}
-          <span>מחירים: {lastPrice ? <span className="num">{lastPrice.slice(0, 16).replace('T', ' ')}</span> : 'לא עודכנו'}</span>
-          <span>שער יציג: {fxStamp ? <span className="num">{fxStamp}</span> : 'אין'}</span>
-          {settings.privateMode && <span className="text-accent">מצב פרטי מלא</span>}
-          <span>הנתונים שמורים במכשיר</span>
-        </div>
+    <div className="mx-auto flex h-full max-w-2xl flex-col">
+      <header className="flex items-center justify-between gap-3 px-4 pb-2 pt-[calc(env(safe-area-inset-top)+0.75rem)]">
+        <h1 className="text-lg font-semibold">{isTab ? TABS.find(([k]) => k === screen)![1] : screen === 'menu' ? 'תפריט' : MENU.find(([k]) => k === screen)![1]}</h1>
+        {isTab ? <button className="btn" onClick={() => go('menu')}>תפריט</button> : <button className="btn" onClick={() => go(screen === 'menu' ? 'portfolio' : 'menu')}>חזרה</button>}
       </header>
+      {dataset === 'demo' && <p className="mx-4 rounded-lg bg-surface2 px-3 py-2 text-warn">תיק הדגמה, הנתונים בדויים</p>}
 
-      <main className="flex-1 space-y-3 overflow-y-auto p-4 pb-24">
-        {!data || !analysis ? <p className="text-muted">טוען...</p> : (
+      <main ref={main} className="flex-1 overflow-y-auto px-4 pb-10 pt-2">
+        {!data || !analysis || !ready ? <p className="text-muted">טוען...</p> : (
           <>
-            {tab === 'overview' && <Overview data={data} analysis={analysis} settings={{ ...settings, lastVisitAt: prevVisit }} nameOf={nameOf} />}
-            {tab === 'portfolio' && (
-              <>
-                <div className="flex gap-1 overflow-x-auto">
-                  {([['holdings', 'אחזקות'], ['transactions', 'עסקאות'], ['import', 'ייבוא'], ['accounts', 'חשבונות']] as const).map(([k, l]) => (
-                    <button key={k} className={`btn whitespace-nowrap ${sub === k ? 'btn-primary' : ''}`} onClick={() => setSub(k)}>{l}</button>
-                  ))}
-                </div>
-                {sub === 'holdings' && <Holdings data={data} valuation={analysis.valuation} />}
-                {sub === 'transactions' && <Transactions data={data} dataset={dataset} />}
-                {sub === 'import' && <Import data={data} dataset={dataset} />}
-                {sub === 'accounts' && <Accounts data={data} dataset={dataset} />}
-              </>
+            {screen === 'portfolio' && !settings.introDone && <Intro />}
+            {screen === 'portfolio' && <MyPortfolio data={data} valuation={analysis.valuation} goUpdate={() => go('update')} />}
+            {screen === 'learn' && <Learn data={data} valuation={analysis.valuation} read={settings.lessonsRead} />}
+            {screen === 'update' && <Update data={data} settings={settings} openMenu={() => go('settings')} />}
+            {screen === 'menu' && (
+              <ul className="divide-y divide-line">{MENU.map(([k, l, d]) => (
+                <li key={k}><button className="min-h-16 w-full py-3 text-right" onClick={() => go(k)}><span className="block text-lg font-semibold">{l}</span><span className="text-muted">{d}</span></button></li>
+              ))}</ul>
             )}
-            {tab === 'ai' && <Upcoming title="מודיעין תעשיית AI" phase={3} items={['מפת שרשרת הערך', 'מרשם צווארי בקבוק', 'כרטיסי התפתחות עם ראיות ומקורות']} />}
-            {tab === 'research' && <Upcoming title="מחקר והערכת שווי" phase={4} items={['פרופיל חברה', 'DCF בשלושה תרחישים ו-reverse DCF', 'מעקב תזות']} />}
-            {tab === 'opps' && <Upcoming title="הזדמנויות" phase={5} items={['גילוי חברות', 'התראות מותאמות לתיק']} />}
-            {tab === 'settings' && <Settings settings={settings} dataset={dataset} currencies={currencies} />}
+            {screen === 'settings' && <div className="space-y-3"><TextSize settings={settings} /><Settings settings={settings} dataset={dataset} currencies={currencies} /></div>}
+            {screen === 'overview' && <Overview data={data} analysis={analysis} settings={{ ...settings, lastVisitAt: prevVisit }} nameOf={nameOf} />}
+            {screen === 'holdings' && <Holdings data={data} valuation={analysis.valuation} />}
+            {screen === 'transactions' && <Transactions data={data} dataset={dataset} />}
+            {screen === 'import' && <Import data={data} dataset={dataset} />}
+            {screen === 'accounts' && <Accounts data={data} dataset={dataset} />}
           </>
         )}
       </main>
 
-      <nav className="fixed inset-x-0 bottom-0 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]">
-        <div className="mx-auto grid max-w-3xl grid-cols-5">
-          {TABS.map(([k, l, icon]) => (
-            <button key={k} onClick={() => setTab(k)} className={`py-2 text-center text-[11px] ${tab === k ? 'text-accent' : 'text-muted'}`}>
-              <div className="text-lg leading-none">{icon}</div>{l}
-            </button>
-          ))}
-        </div>
+      <nav aria-label="ראשי" className="grid grid-cols-3 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]">
+        {TABS.map(([k, l]) => (
+          <button key={k} onClick={() => go(k)} aria-current={screen === k ? 'page' : undefined}
+            className={`relative min-h-16 border-t-4 px-1 ${screen === k ? 'border-accent font-semibold text-accent' : 'border-transparent text-muted'}`}>
+            {l}{k === 'learn' && newLesson && <span className="block text-sm font-normal">שיעור חדש</span>}
+          </button>
+        ))}
       </nav>
     </div>
+  );
+}
+
+function Intro() {
+  return (
+    <section className="mb-6 rounded-xl bg-surface2 p-4">
+      <h2 className="text-lg font-semibold">שלושה מסכים, וזה הכול</h2>
+      <ul className="my-3 space-y-2">
+        <li><strong>התיק שלי:</strong> כמה יש ובמה. לחיצה על כל שורה מסבירה אותה.</li>
+        <li><strong>AI והשוק:</strong> שיעור מעמיק על מה שקורה, ואיך זה קשור לתיק.</li>
+        <li><strong>עדכון:</strong> כפתור אחד למחירים חדשים.</li>
+      </ul>
+      <button className="btn btn-primary w-full" onClick={() => saveSetting('introDone', true)}>הבנתי</button>
+    </section>
+  );
+}
+
+function TextSize({ settings }: { settings: AppSettings }) {
+  return (
+    <fieldset className="rounded-xl border border-line bg-surface p-4">
+      <legend className="sr-only">גודל הטקסט</legend>
+      <p className="mb-3 font-semibold" aria-hidden="true">גודל הטקסט</p>
+      <div className="grid grid-cols-3 gap-2">{([['normal', 'רגיל'], ['large', 'גדול'], ['xlarge', 'ענק']] as const).map(([k, l]) => (
+        <button key={k} className={`btn px-1 ${settings.textSize === k ? 'btn-primary' : ''}`} aria-pressed={settings.textSize === k} onClick={() => saveSetting('textSize', k)}>{l}</button>
+      ))}</div>
+    </fieldset>
   );
 }

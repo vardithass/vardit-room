@@ -13,8 +13,8 @@ export function Accounts({ data, dataset }: { data: PortfolioData; dataset: Data
       {data.accounts.length ? (
         <ul className="mb-3 space-y-1 text-sm">
           {data.accounts.map((a) => (
-            <li key={a.id} className="flex justify-between"><span>{a.name} <span className="text-xs text-muted">({a.broker}{a.trackCash ? ' · כולל מזומן' : ''})</span></span>
-              <button className="text-xs text-down" onClick={async () => {
+            <li key={a.id} className="flex justify-between"><span>{a.name} <span className="text-sm text-muted">({a.broker}{a.trackCash ? ' · כולל מזומן' : ''})</span></span>
+              <button className="text-sm text-down" onClick={async () => {
                 if ((await getDB().transactions.where('accountId').equals(a.id).count()) > 0) { alert('יש עסקאות בחשבון. יש למחוק אותן קודם.'); return; }
                 await getDB().accounts.delete(a.id);
               }}>מחיקה</button></li>
@@ -25,7 +25,7 @@ export function Accounts({ data, dataset }: { data: PortfolioData; dataset: Data
         <Field label="שם החשבון"><input value={name} onChange={(e) => setName(e.target.value)} placeholder="למשל: תיק דולרי" /></Field>
         <Field label="ברוקר"><input value={broker} onChange={(e) => setBroker(e.target.value)} /></Field>
       </div>
-      <label className="mt-2 flex items-center gap-2 text-xs"><input type="checkbox" className="w-auto" checked={trackCash} onChange={(e) => setTrackCash(e.target.checked)} />
+      <label className="mt-2 flex items-center gap-2 text-sm"><input type="checkbox" className="w-auto" checked={trackCash} onChange={(e) => setTrackCash(e.target.checked)} />
         לעקוב אחרי יתרת מזומן (אז רק הפקדות ומשיכות נחשבות תזרים חיצוני)</label>
       <button className="btn btn-primary mt-2" disabled={!name.trim()} onClick={async () => {
         await getDB().accounts.add({ id: newId(), name: name.trim(), broker: broker.trim(), baseCurrency: 'ILS', trackCash, dataset });

@@ -25,15 +25,15 @@ export function Holdings({ data, valuation }: { data: PortfolioData; valuation: 
             <li key={key} className="py-2">
               <button className="flex w-full items-start justify-between gap-2 text-right" onClick={() => setOpen(open === key ? null : key)}>
                 <div>
-                  <div className="font-medium"><span className="num">{i?.symbol}</span> <span className="text-xs text-muted">{i?.name}</span></div>
-                  <div className="text-xs text-muted">
+                  <div className="font-medium">{i?.name}{i && i.name !== i.symbol && !i.symbol.startsWith('IL-') && <span className="num text-sm text-muted"> {i.symbol}</span>}</div>
+                  <div className="text-sm text-muted">
                     <span className="num">{p.quantity.toString()}</span> יח' · <QualityBadge q={p.priceQuality} date={p.priceDate} source={p.priceSource} />
                     {i?.privateManual && <span className="mr-1 text-accent">· פרטי</span>}
                   </div>
                 </div>
                 <div className="text-left">
                   <div><Money v={p.valueILS} /></div>
-                  <div className="text-xs"><Pct v={pl} /> · <span className="num text-muted">{total.gt(0) && p.valueILS ? ((p.valueILS.toNumber() / total.toNumber()) * 100).toFixed(1) : '—'}%</span></div>
+                  <div className="text-sm"><Pct v={pl} /> · <span className="num text-muted">{total.gt(0) && p.valueILS ? ((p.valueILS.toNumber() / total.toNumber()) * 100).toFixed(1) : '—'}%</span></div>
                 </div>
               </button>
               {open === key && i && (
@@ -48,7 +48,7 @@ export function Holdings({ data, valuation }: { data: PortfolioData; valuation: 
                     {p.currency !== 'ILS' && <><span className="text-muted">שער המרה</span><span className="num">{p.fxRate?.toFixed(4) ?? '—'}</span></>}
                   </div>
                   {p.fx && p.currency !== 'ILS' && (
-                    <div className="grid grid-cols-4 gap-1 text-center text-xs">
+                    <div className="grid grid-cols-4 gap-1 text-center text-sm">
                       <div><div className="text-muted">נכס</div><Pct v={p.fx.assetReturn} /></div>
                       <div><div className="text-muted">מטבע</div><Pct v={p.fx.fxReturn} /></div>
                       <div><div className="text-muted">איבר משותף</div><Pct v={p.fx.crossTerm} /></div>
@@ -57,7 +57,7 @@ export function Holdings({ data, valuation }: { data: PortfolioData; valuation: 
                   )}
                   <ManualPrice instrumentId={i.id} currency={i.currency} />
                   {p.priceQuality === 'outlier' && <OutlierConfirm instrumentId={i.id} />}
-                  <label className="flex items-center gap-2 text-xs">
+                  <label className="flex items-center gap-2 text-sm">
                     <input type="checkbox" className="w-auto" checked={i.privateManual} onChange={(e) => getDB().instruments.update(i.id, { privateManual: e.target.checked })} />
                     פרטי – מחיר ידני בלבד, הסימול לא יישלח לשרת
                   </label>
@@ -82,7 +82,7 @@ function ManualPrice({ instrumentId, currency }: { instrumentId: string; currenc
         if (!d || d.lte(0)) { setErr('מחיר לא תקין'); return; }
         await setManualPrice(instrumentId, d.toString()); setV(''); setErr('');
       }}>שמירה</button>
-      {err && <span className="text-xs text-down">{err}</span>}
+      {err && <span className="text-sm text-down">{err}</span>}
     </div>
   );
 }

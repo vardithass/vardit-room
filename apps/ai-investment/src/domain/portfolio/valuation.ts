@@ -114,6 +114,8 @@ export function externalFlowsILS(txs: Transaction[], accounts: Account[], from: 
     const fx = fxToILS(t);
     if (!acc || !fx) continue;
     const fees = D(t.fees);
+    // Opening balances enter at market value: gains made before tracking are not a return of the tracked period.
+    if (t.type === 'opening') { add(t.date, (t.amount ? D(t.amount) : D(t.quantity).times(D(t.price))).times(fx)); continue; }
     if (acc.trackCash) {
       if (t.type === 'deposit') add(t.date, D(t.amount).times(fx));
       if (t.type === 'withdrawal') add(t.date, D(t.amount).neg().times(fx));
